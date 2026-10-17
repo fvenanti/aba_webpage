@@ -67,6 +67,13 @@ $modo_label = fn(string $modo): string => $modo === 'dia' ? aba_t('Por día', 'P
   <a href="javascript:history.back()" style="color:#679938;font-weight:600;">← <?php echo aba_t('Volver', 'Back', 'Voltar'); ?></a>
 </div>
 
+<?php elseif ($error_code === 'fecha_regla'): ?>
+<div style="text-align:center;padding:80px 24px;">
+  <p style="font-size:20px;font-weight:700;color:#1A202C;margin:0 0 10px;"><?php echo aba_t('Fechas no válidas', 'Invalid dates', 'Datas inválidas'); ?></p>
+  <p style="color:#596780;margin:0 0 32px;"><?php echo aba_t('Las fechas u horarios elegidos no cumplen las reglas de reserva. Volvé y elegí fechas válidas.', 'The selected dates or times do not meet the booking rules. Go back and choose valid dates.', 'As datas ou horários escolhidos não atendem às regras de reserva. Volte e escolha datas válidas.'); ?></p>
+  <a href="javascript:history.back()" style="color:#679938;font-weight:600;">← <?php echo aba_t('Volver', 'Back', 'Voltar'); ?></a>
+</div>
+
 <?php elseif ($error_code || !$cotizacion): ?>
 <div style="text-align:center;padding:80px 24px;">
   <p style="color:#596780;margin:0 0 20px;">No se pudo cargar la cotización. Intentá nuevamente.</p>

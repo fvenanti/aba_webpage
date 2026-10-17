@@ -457,6 +457,55 @@ class PublicSide
   }
 
   /**
+   * Reglas de fecha/hora server-side (espejo de getMinPickupHour + initRules del front).
+   * Devuelve null si cumple, o un código de error. Usa hora de Buenos Aires.
+   * Ante cualquier fallo de parseo/timezone devuelve null (no bloquea reservas válidas).
+   */
+  private function validar_fechas(string $fecha_ret, string $fecha_dev, int $hora_ret, int $hora_dev): ?string
+  {
+    try {
+      $tz  = new \DateTimeZone('America/Argentina/Buenos_Aires');
+      $now = new \DateTime('now', $tz);
+      $ret = \DateTime::createFromFormat('Y-m-d', $fecha_ret, $tz);
+      $dev = \DateTime::createFromFormat('Y-m-d', $fecha_dev, $tz);
+    } catch (\Exception $e) {
+      return null;
+    }
+    if (!$ret || !$dev) return null;
+    $ret->setTime(0, 0, 0);
+    $dev->setTime(0, 0, 0);
+    $today = (clone $now)->setTime(0, 0, 0);
+
+    $baDow  = (int) $now->format('w');                                  // 0=dom ... 6=sáb
+    $baHour = (int) $now->format('G') + ((int) $now->format('i')) / 60; // hora decimal BA
+
+    $retS = $ret->format('Y-m-d');
+    $devS = $dev->format('Y-m-d');
+
+    // Fecha mínima de retiro: sábado >12hs -> lunes (hoy+2); si no, mañana (hoy+1)
+    $min_off = ($baDow === 6 && $baHour >= 12) ? 2 : 1;
+    $minDate = (clone $today)->modify("+{$min_off} days")->format('Y-m-d');
+    if ($retS < $minDate) return 'fecha_min';
+
+    // Fecha máxima: hoy + 4 meses (retiro y devolución)
+    $maxDate = (clone $today)->modify('+4 months')->format('Y-m-d');
+    if ($retS > $maxDate || $devS > $maxDate) return 'fecha_max';
+
+    // Hora mínima de retiro (getMinPickupHour)
+    $manana = (clone $today)->modify('+1 day')->format('Y-m-d');
+    $lunes  = (clone $today)->modify('+2 days')->format('Y-m-d');
+    $minHour = 0;
+    if ($baHour >= 18 && $retS === $manana) $minHour = 14;
+    if ($baDow === 6 && $baHour >= 12 && $retS === $lunes) $minHour = 14;
+    if ($minHour > 0 && $hora_ret < $minHour) return 'hora_min';
+
+    // Estadía máxima: 30 días
+    if ((int) $ret->diff($dev)->days > 30) return 'max_dias';
+
+    return null;
+  }
+
+  /**
    * Lista de países (tabla AFIP) desde CarCloud para el selector del modal.
    * Cacheada 1 semana. Devuelve array de nombres (string). Si el API falla
    * y no hay cache, cae a ['Argentina'] para no romper el formulario.
@@ -517,6 +566,14 @@ class PublicSide
       ]);
     }
 
+    if ($this->validar_fechas($inicio, $fin, $hora_inicio, $hora_fin) !== null) {
+      return $this->render_view('adicionales.php', [
+        'cotizacion' => null,
+        'error_code' => 'fecha_regla',
+        'params'     => [],
+      ]);
+    }
+
     $result = $this->obtener_cotizacion($id_autos, $inicio, $fin, $hora_inicio, $hora_fin, $sucursal, $ubicacion_devolucion);
 
     return $this->render_view('adicionales.php', [
@@ -570,6 +627,18 @@ class PublicSide
 
     if (!$this->meets_min_days($fecha_retiro, $fecha_dev, $hora_ret, $hora_dev)) {
       wp_send_json_error(['message' => 'La estadía mínima es de 3 días. Ajustá las fechas.'], 400);
+      return;
+    }
+
+    $err_fecha = $this->validar_fechas($fecha_retiro, $fecha_dev, $hora_ret, $hora_dev);
+    if ($err_fecha !== null) {
+      $msgs = [
+        'fecha_min' => 'La fecha de retiro es demasiado próxima. Volvé y elegí una fecha válida.',
+        'fecha_max' => 'La fecha excede el máximo permitido (4 meses).',
+        'hora_min'  => 'Para esa fecha el horario mínimo de retiro es 14:00.',
+        'max_dias'  => 'La estadía máxima es de 30 días.',
+      ];
+      wp_send_json_error(['message' => $msgs[$err_fecha] ?? 'Las fechas no cumplen las reglas de reserva.'], 400);
       return;
     }
 
