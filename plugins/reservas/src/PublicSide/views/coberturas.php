@@ -117,6 +117,16 @@ $t_reduce   = aba_t('Se reduce', 'Reduced', 'É reduzida');
 .acg .ac-cta { display:inline-flex; align-items:center; gap:9px; background:var(--accent); color:#fff !important; font-family:var(--fd); font-weight:700; font-size:15px; padding:14px 24px; border-radius:10px; text-decoration:none !important; }
 .acg .ac-cta svg { color:#fff; }
 
+.acg .ac-tablewrap { overflow-x:auto; margin-top:6px; }
+.acg .ac-tbl { width:100%; border-collapse:collapse; font-size:14px; min-width:440px; }
+.acg .ac-tbl th, .acg .ac-tbl td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--border); }
+.acg .ac-tbl thead th { font-family:var(--fd); font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700; }
+.acg .ac-tbl tbody td { color:var(--fg); }
+.acg .ac-tbl tbody td:first-child { font-family:var(--fd); font-weight:800; color:var(--accent-deep); }
+.acg .ac-tbl td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.acg .ac-tbl tbody tr:last-child td { border-bottom:0; }
+.acg .ac-micro { font-size:12.5px; color:var(--faint); margin-top:12px; }
+
 .acg .ac-foot { margin-top:40px; color:var(--faint); font-size:12.5px; }
 @media (max-width:480px){ .acg .ac-cover, .acg .ac-card, .acg .ac-quote { padding:20px; } }
 </style>
@@ -315,6 +325,39 @@ $t_reduce   = aba_t('Se reduce', 'Reduced', 'É reduzida');
   <!-- MONTOS -->
   <section class="ac-sec">
     <h2 class="ac-st"><?php echo aba_t('Montos de franquicias y garantías', 'Deductible and guarantee amounts', 'Valores de franquias e garantias'); ?></h2>
+    <?php $franquicias = isset($franquicias) && is_array($franquicias) ? $franquicias : []; ?>
+    <?php if ($franquicias): ?>
+    <div class="ac-card">
+      <p><?php echo aba_t(
+        'Franquicia (deducible) a cargo del cliente según la categoría del vehículo.',
+        'Deductible payable by the customer according to the vehicle category.',
+        'Franquia (dedutível) a cargo do cliente conforme a categoria do veículo.'
+      ); ?></p>
+      <div class="ac-tablewrap">
+        <table class="ac-tbl">
+          <thead><tr>
+            <th><?php echo aba_t('Categoría', 'Category', 'Categoria'); ?></th>
+            <th><?php echo aba_t('Franquicia menor (daños parciales)', 'Minor deductible (partial damage)', 'Franquia menor (danos parciais)'); ?></th>
+            <th><?php echo aba_t('Franquicia mayor (daños totales)', 'Major deductible (total damage)', 'Franquia maior (danos totais)'); ?></th>
+          </tr></thead>
+          <tbody>
+            <?php foreach ($franquicias as $f): ?>
+            <tr>
+              <td><?php echo esc_html($f['categoria']); ?></td>
+              <td class="num">$ <?php echo number_format((float) $f['menor'], 0, ',', '.'); ?></td>
+              <td class="num">$ <?php echo number_format((float) $f['mayor'], 0, ',', '.'); ?></td>
+            </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+      <p class="ac-micro"><?php echo aba_t(
+        'Los montos pueden actualizarse al momento del retiro. La franquicia mayor aplica a daños totales, vuelco, robo y activación de airbags.',
+        'Amounts may be updated at pickup. The major deductible applies to total damage, rollover, theft and airbag deployment.',
+        'Os valores podem ser atualizados na retirada. A franquia maior aplica-se a danos totais, capotamento, roubo e acionamento de airbags.'
+      ); ?></p>
+    </div>
+    <?php else: ?>
     <div class="ac-quote">
       <p><?php echo aba_t(
         'Los montos de franquicia y garantía dependen de la categoría del vehículo y de las condiciones vigentes al momento del retiro.',
@@ -325,6 +368,7 @@ $t_reduce   = aba_t('Se reduce', 'Reduced', 'É reduzida');
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg>
       </a>
     </div>
+    <?php endif; ?>
   </section>
 
   <p class="ac-foot"><?php echo aba_t(

@@ -38,6 +38,12 @@ class PublicSide
     add_shortcode('aba_pago_resultado', [$this, 'shortcode_pago_resultado']);
     add_shortcode('aba_coberturas', [$this, 'shortcode_coberturas']);
 
+    add_action('aba_franquicias_refresh', [$this, 'refrescar_franquicias']);
+    add_action('aba_franquicias_daily',   [$this, 'refrescar_franquicias']);
+    if (!wp_next_scheduled('aba_franquicias_daily')) {
+      wp_schedule_event(time() + 60, 'daily', 'aba_franquicias_daily');
+    }
+
     add_action('init', [$this, 'register_cpt']);
 
     add_action('wp_ajax_aba_fiserv_init',        [$this, 'ajax_fiserv_init']);
@@ -540,7 +546,75 @@ class PublicSide
 
   public function shortcode_coberturas(): string
   {
-    return $this->render_view('coberturas.php');
+    return $this->render_view('coberturas.php', ['franquicias' => $this->obtener_franquicias()]);
+  }
+
+  /**
+   * Franquicias por categoría (menor=danos, mayor=vuelco) desde la API, cacheadas.
+   * La página lee del cache; si está vacío, agenda un refresh en segundo plano
+   * y muestra el fallback (CTA). Se refresca solo 1×/día por cron.
+   */
+  private function obtener_franquicias(): array
+  {
+    $cache = get_transient('aba_franquicias');
+    if (is_array($cache) && !empty($cache)) return $cache;
+    if (!wp_next_scheduled('aba_franquicias_refresh')) {
+      wp_schedule_single_event(time() + 10, 'aba_franquicias_refresh');
+    }
+    return [];
+  }
+
+  public function refrescar_franquicias(): void
+  {
+    $api_key = get_option('aba_reservas_api_key', '');
+    if (!$api_key) return;
+
+    try {
+      $tz  = new \DateTimeZone('America/Argentina/Buenos_Aires');
+      // Fechas muy adelante: maximizan la disponibilidad para que salgan TODAS las categorías.
+      $ini = (new \DateTime('now', $tz))->modify('+180 days')->format('Y-m-d');
+      $fin = (new \DateTime('now', $tz))->modify('+183 days')->format('Y-m-d');
+    } catch (\Exception $e) {
+      return;
+    }
+    $sucursal = 'Bariloche Aeropuerto';
+    $hdr = ['headers' => ['X-API-Key' => $api_key, 'Accept' => 'application/json'], 'timeout' => 20];
+
+    $resp = wp_remote_get('https://aba.benvert.com.ar/api/disponibilidad?' . http_build_query([
+      'inicio' => $ini, 'fin' => $fin, 'hora_inicio' => 10, 'hora_fin' => 10, 'sucursal' => $sucursal,
+    ]), $hdr);
+    if (is_wp_error($resp) || wp_remote_retrieve_response_code($resp) !== 200) return;
+
+    $data = json_decode(wp_remote_retrieve_body($resp), true);
+    $vehiculos = $data['vehiculos'] ?? [];
+    if (!is_array($vehiculos) || !$vehiculos) return;
+
+    $out = [];
+    $vistas = [];
+    foreach ($vehiculos as $v) {
+      $cat = trim((string) ($v['Categoría'] ?? $v['Categoria'] ?? ''));
+      $id  = intval($v['IdAutos'] ?? 0);
+      if ($cat === '' || !$id || isset($vistas[$cat])) continue;
+
+      $r = wp_remote_get("https://aba.benvert.com.ar/api/cotizacion-detalle/{$id}?" . http_build_query([
+        'inicio' => $ini, 'fin' => $fin, 'hora_inicio' => 10, 'hora_fin' => 10, 'sucursal_retiro' => $sucursal,
+      ]), $hdr);
+      if (is_wp_error($r) || wp_remote_retrieve_response_code($r) !== 200) continue;
+
+      $d  = json_decode(wp_remote_retrieve_body($r), true);
+      $fr = $d['franquicias'] ?? [];
+      $menor = floatval($fr['danos'] ?? 0);
+      $mayor = floatval($fr['vuelco'] ?? 0);
+      if ($menor <= 0 && $mayor <= 0) continue;
+
+      $vistas[$cat] = true;
+      $out[] = ['categoria' => $cat, 'menor' => $menor, 'mayor' => $mayor];
+    }
+
+    if ($out) {
+      usort($out, fn($a, $b) => $a['menor'] <=> $b['menor']);
+      set_transient('aba_franquicias', $out, 2 * DAY_IN_SECONDS);
+    }
   }
 
   public function shortcode_cotizacion(): string
