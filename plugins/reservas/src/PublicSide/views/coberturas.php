@@ -215,9 +215,9 @@ $t_reduce   = aba_t('Se reduce', 'Reduced', 'É reduzida');
       <span class="ac-badge"><?php echo aba_t('Recomendada', 'Recommended', 'Recomendada'); ?></span>
       <h3><?php echo aba_t('Seguro TOTAL — Franquicia cero', 'TOTAL Insurance — Zero deductible', 'Seguro TOTAL — Franquia zero'); ?></h3>
       <p class="ac-desc"><?php echo aba_t(
-        'La cobertura más completa: <strong>reduce un 100% la franquicia</strong> (menor y mayor) en los eventos cubiertos, y <strong>reduce la garantía en tarjeta</strong>. Adicional con cargo por día.',
-        'The most complete coverage: <strong>reduces the deductible by 100%</strong> (minor and major) on covered events, and <strong>reduces the card guarantee</strong>. Optional, charged per day.',
-        'A cobertura mais completa: <strong>reduz 100% a franquia</strong> (menor e maior) nos eventos cobertos, e <strong>reduz a garantia no cartão</strong>. Adicional com custo por dia.'
+        'La cobertura más completa: <strong>reduce un 100% la franquicia</strong> (menor y mayor) en los eventos cubiertos. Adicional con cargo por día.',
+        'The most complete coverage: <strong>reduces the deductible by 100%</strong> (minor and major) on covered events. Optional, charged per day.',
+        'A cobertura mais completa: <strong>reduz 100% a franquia</strong> (menor e maior) nos eventos cobertos. Adicional com custo por dia.'
       ); ?></p>
       <?php
         echo aba_cob_ev('ok', $ic_shield, $t_rc, $t_rc_sub);
@@ -227,7 +227,6 @@ $t_reduce   = aba_t('Se reduce', 'Reduced', 'É reduzida');
         echo aba_cob_ev('ok', $ic_roll, $t_vuelco, $t_sinfr);
         echo aba_cob_ev('ok', $ic_lock, $t_robo, $t_sinfr);
         echo aba_cob_ev('ok', $ic_person, $t_airbag, $t_sinfr);
-        echo aba_cob_ev('ok', $ic_card, $t_cardg, $t_reduce);
         echo aba_cob_ev('no', $ic_no, $t_neum, $t_nocub);
       ?>
       <p class="ac-note"><?php echo aba_t(
@@ -271,14 +270,14 @@ $t_reduce   = aba_t('Se reduce', 'Reduced', 'É reduzida');
     <div class="ac-card">
       <ul class="ac-b">
         <li><?php echo aba_t(
-          'Como garantía del alquiler se solicita una <strong>autorización en tarjeta de crédito</strong>, que debe presentarse <strong>físicamente al momento de la entrega del vehículo</strong>, en el lugar que sea.',
-          'As a rental guarantee, a <strong>credit card authorization</strong> is required, which must be presented <strong>physically when the vehicle is handed over</strong>, wherever that takes place.',
-          'Como garantia do aluguel solicita-se uma <strong>autorização no cartão de crédito</strong>, que deve ser apresentada <strong>fisicamente no momento da entrega do veículo</strong>, no local que for.'
+          'Como garantía del alquiler se solicita una <strong>autorización en tarjeta de crédito</strong>, que debe presentarse <strong>físicamente al momento de la entrega del vehículo</strong>.',
+          'As a rental guarantee, a <strong>credit card authorization</strong> is required, which must be presented <strong>physically when the vehicle is handed over</strong>.',
+          'Como garantia do aluguel solicita-se uma <strong>autorização no cartão de crédito</strong>, que deve ser apresentada <strong>fisicamente no momento da entrega do veículo</strong>.'
         ); ?></li>
         <li><?php echo aba_t(
-          'La tarjeta debe ser de un <strong>banco tradicional</strong> y el titular debe ser quien firma la solicitud de alquiler.',
-          'The card must be from a <strong>traditional bank</strong> and the cardholder must be the person signing the rental agreement.',
-          'O cartão deve ser de um <strong>banco tradicional</strong> e o titular deve ser quem assina a solicitação de aluguel.'
+          'Debe ser una <strong>tarjeta bancarizada</strong> y el titular debe ser quien firma la solicitud de alquiler.',
+          'It must be a <strong>bank-issued card</strong> and the cardholder must be the person signing the rental agreement.',
+          'Deve ser um <strong>cartão bancarizado</strong> e o titular deve ser quem assina a solicitação de aluguel.'
         ); ?></li>
         <li><?php echo aba_t(
           '<strong>No se aceptan</strong> tarjetas digitales, virtuales, recargables, con código dinámico, ni emitidas por bancos virtuales o no bancarizados.',
@@ -286,9 +285,9 @@ $t_reduce   = aba_t('Se reduce', 'Reduced', 'É reduzida');
           '<strong>Não se aceitam</strong> cartões digitais, virtuais, recarregáveis, com código dinâmico, nem emitidos por bancos virtuais ou não bancarizados.'
         ); ?></li>
         <li><?php echo aba_t(
-          'Con la cobertura <strong>TOTAL</strong>, la garantía en tarjeta <strong>se reduce</strong>.',
-          'With <strong>TOTAL</strong> coverage, the card guarantee <strong>is reduced</strong>.',
-          'Com a cobertura <strong>TOTAL</strong>, a garantia no cartão <strong>é reduzida</strong>.'
+          'La tarjeta se solicita <strong>para todas las coberturas por igual</strong>, sin distinción.',
+          'The card is required <strong>for all coverage levels equally</strong>, with no distinction.',
+          'O cartão é solicitado <strong>para todas as coberturas por igual</strong>, sem distinção.'
         ); ?></li>
       </ul>
     </div>
@@ -304,6 +303,11 @@ $t_reduce   = aba_t('Se reduce', 'Reduced', 'É reduzida');
           'La rotura de neumáticos <strong>no está cubierta</strong> por ninguna de las coberturas.',
           'Tyre damage is <strong>not covered</strong> by any of the coverage levels.',
           'A rotura de pneus <strong>não está coberta</strong> por nenhuma das coberturas.'
+        ); ?></span></li>
+        <li><?php echo $ic_warn; ?><span><?php echo aba_t(
+          'Las coberturas <strong>no aplican</strong> en casos de conducción imprudente, alcoholemia positiva o circulación por caminos de ripio no aptos para el vehículo alquilado.',
+          'Coverage <strong>does not apply</strong> in cases of reckless driving, a positive breathalyzer test, or driving on gravel roads not suitable for the rented vehicle.',
+          'As coberturas <strong>não se aplicam</strong> em casos de condução imprudente, alcoolemia positiva ou circulação por estradas de cascalho não adequadas para o veículo alugado.'
         ); ?></span></li>
         <li><?php echo $ic_warn; ?><span><?php echo aba_t(
           'Los montos de las franquicias y de los seguros adicionales <strong>pueden ser actualizados al momento de retirar el vehículo</strong>, conforme a las condiciones de la solicitud de alquiler vigentes al retiro.',
