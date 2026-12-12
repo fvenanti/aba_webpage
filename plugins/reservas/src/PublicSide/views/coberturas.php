@@ -72,6 +72,7 @@ $t_reduce   = aba_t('Se reduce', 'Reduced', 'É reduzida');
 .acg .ac-ldot.ok { background:var(--accent); }
 .acg .ac-ldot.half { background:var(--amber); }
 .acg .ac-ldot.fr { background:var(--panel); border:1.5px solid var(--border); }
+.acg .ac-ldot.no { background:transparent; border:1.5px dashed var(--border); }
 
 .acg .ac-banner { display:flex; gap:11px; align-items:flex-start; background:var(--tint); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin:0 0 24px; font-size:14px; color:var(--fg); }
 .acg .ac-banner svg { flex:none; color:var(--accent-deep); margin-top:1px; }
@@ -144,9 +145,10 @@ $t_reduce   = aba_t('Se reduce', 'Reduced', 'É reduzida');
     <h2 class="ac-st"><?php echo aba_t('Coberturas', 'Coverage', 'Coberturas'); ?></h2>
 
     <div class="ac-legend">
-      <span class="ac-lg"><span class="ac-ldot ok"></span> <?php echo aba_t('Cubierto sin franquicia', 'Covered, no deductible', 'Coberto sem franquia'); ?></span>
+      <span class="ac-lg"><span class="ac-ldot ok"></span> <?php echo aba_t('Cobertura sin franquicia', 'Coverage with no deductible', 'Cobertura sem franquia'); ?></span>
       <span class="ac-lg"><span class="ac-ldot half"></span> <?php echo aba_t('Franquicia reducida (PLUS)', 'Reduced deductible (PLUS)', 'Franquia reduzida (PLUS)'); ?></span>
       <span class="ac-lg"><span class="ac-ldot fr"></span> <?php echo aba_t('Con franquicia a cargo del cliente', 'With deductible payable by the customer', 'Com franquia a cargo do cliente'); ?></span>
+      <span class="ac-lg"><span class="ac-ldot no"></span> <?php echo aba_t('No cubierto por ninguna cobertura', 'Not covered by any coverage', 'Não coberto por nenhuma cobertura'); ?></span>
     </div>
 
     <div class="ac-banner">
