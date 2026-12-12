@@ -36,6 +36,7 @@ class PublicSide
     add_shortcode('aba_reserva_resultados', [$this, 'shortcode_resultados_reserva']);
     add_shortcode('aba_cotizacion', [$this, 'shortcode_cotizacion']);
     add_shortcode('aba_pago_resultado', [$this, 'shortcode_pago_resultado']);
+    add_shortcode('aba_coberturas', [$this, 'shortcode_coberturas']);
 
     add_action('init', [$this, 'register_cpt']);
 
@@ -535,6 +536,11 @@ class PublicSide
       }
     }
     return ['Argentina'];
+  }
+
+  public function shortcode_coberturas(): string
+  {
+    return $this->render_view('coberturas.php');
   }
 
   public function shortcode_cotizacion(): string
